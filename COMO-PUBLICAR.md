@@ -15,15 +15,15 @@ O painel entra com uma "chave" (token) do GitHub. Você só faz isso uma vez por
 4. **Repository access:** marque *Only select repositories* e escolha `olha-noticias`.
 5. Em **Permissions → Repository permissions**, procure **Contents** e mude para **Read and write**.
 6. Clique em **Generate token** e copie a chave (começa com `github_pat_`).
-7. Abra o painel, clique em **Sign In with Token** e cole a chave.
+7. Abra o painel, clique em **Entrar Usando Token de Acesso** e cole a chave. (O botão "Entrar com GitHub" não funciona neste site, use sempre o do token.)
 
 > Guarde essa chave só para você. Não mande por WhatsApp nem cole em outros sites.
 
 ## Publicar uma notícia
 
-1. No painel, abra **Notícias** e clique em **New** (Nova).
+1. No painel, abra **Notícias** e clique em **Novo** (ou **New**).
 2. Preencha título, linha fina, categoria, foto e o texto.
-3. Clique em **Save** (Salvar).
+3. Clique em **Salvar**.
 4. Em cerca de 1 a 2 minutos a notícia aparece no site.
 
 Dicas:
@@ -33,4 +33,4 @@ Dicas:
 
 ## Apagar as notícias de exemplo
 
-Elas têm "[Exemplo]" no título. Abra cada uma no painel e escolha **Delete** (Excluir).
+Elas têm "[Exemplo]" no título. Abra cada uma no painel e escolha **Excluir**.
