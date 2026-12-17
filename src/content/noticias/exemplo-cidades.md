@@ -5,7 +5,7 @@ categoria: cidades
 local: Rondonópolis
 data: 2026-12-17T18:30:00-04:00
 autor: Redação Olha Notícias
-destaque: true
+destaque: false
 ---
 
 Esta é uma **notícia de exemplo**, criada só para mostrar como o site fica. Ela não é uma notícia de verdade.
