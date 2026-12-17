@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base titulo="Página não encontrada">
+  <div class="container nada">
+    <h1>Ops, essa página não existe.</h1>
+    <p>A notícia pode ter mudado de endereço ou sido removida.</p>
+    <a class="voltar" href={url()}>Ver as últimas notícias</a>
+  </div>
+</Base>
+
+<style>
+  .nada { max-width: 640px; text-align: center; padding: 60px 20px; display: grid; gap: 14px; justify-items: center; }
+  h1 { font-size: 2rem; }
+  p { color: var(--suave); }
+  .voltar { margin-top: 10px; background: var(--marca); color: #fff; font-weight: 700; padding: 10px 20px; border-radius: 99px; }
+  .voltar:hover { background: var(--marca-escura); color: #fff; }
+</style>

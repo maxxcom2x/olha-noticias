@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { todasNoticias, CATEGORIAS, linkNoticia, linkCategoria, hora } from '../lib/site';
+
+const todas = await todasNoticias();
+
+// Manchete: a notícia marcada como "Destaque" mais recente (ou a mais recente de todas).
+const manchete = todas.find((n) => n.data.destaque) ?? todas[0];
+const resto = todas.filter((n) => n !== manchete);
+const secundarias = resto.slice(0, 2);
+const ultimas = resto.slice(2, 42);
+
+// Coluna lateral: a notícia mais nova de cada categoria.
+const porCategoria = CATEGORIAS.map((c) => ({ c, n: todas.find((n) => n.data.categoria === c.slug) })).filter((x) => x.n);
+---
+<Base aba="ultimas">
+  <div class="container">
+    <h1 class="visualmente-oculto">Últimas notícias</h1>
+
+    {todas.length === 0 ? (
+      <p class="vazio">Ainda não há notícias publicadas. Entre no painel e publique a primeira!</p>
+    ) : (
+      <>
+        <section class="capa" aria-label="Destaques">
+          {manchete && <div class="principal"><Card noticia={manchete} variante="manchete" /></div>}
+          {secundarias.length > 0 && (
+            <div class="secundarias">
+              {secundarias.map((n) => <Card noticia={n} variante="bloco" />)}
+            </div>
+          )}
+        </section>
+
+        <div class="grade">
+          <section aria-labelledby="t-ultimas">
+            <h2 id="t-ultimas" class="titulo-secao">Últimas notícias</h2>
+            {ultimas.length > 0
+              ? ultimas.map((n) => <Card noticia={n} variante="lista" />)
+              : <p class="meta">As próximas notícias publicadas aparecem aqui.</p>}
+          </section>
+
+          <aside aria-labelledby="t-editorias">
+            <h2 id="t-editorias" class="titulo-secao">Em cada editoria</h2>
+            <ul class="editorias">
+              {porCategoria.map(({ c, n }) => (
+                <li style={`--cor: ${c.cor}`}>
+                  <a class="chapeu" href={linkCategoria(c.slug)}>{c.nome}</a>
+                  <a class="ed-titulo" href={linkNoticia(n!)}>{n!.data.titulo}</a>
+                  <span class="meta">{hora(n!.data.data)}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </>
+    )}
+  </div>
+</Base>
+
+<style>
+  .capa {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 32px;
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .secundarias { display: grid; gap: 24px; align-content: start; }
+
+  .grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+  }
+  aside { align-self: start; position: sticky; top: 70px; }
+  .editorias { list-style: none; margin: 0; padding: 0; }
+  .editorias li {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0 14px 14px;
+    border-left: 3px solid var(--cor);
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 6%, transparent), transparent 70%);
+  }
+  .ed-titulo {
+    font-family: var(--serif);
+    font-weight: 650;
+    font-size: 1.02rem;
+    line-height: 1.3;
+    color: var(--tinta);
+  }
+  .ed-titulo:hover { color: var(--cor); }
+
+  .vazio { padding: 60px 0; text-align: center; color: var(--suave); }
+
+  @media (max-width: 960px) {
+    .capa { grid-template-columns: 1fr; }
+    .secundarias { grid-template-columns: 1fr 1fr; }
+    .grade { grid-template-columns: 1fr; }
+    aside { position: static; }
+  }
+  @media (max-width: 560px) {
+    .secundarias { grid-template-columns: 1fr; }
+  }
+</style>

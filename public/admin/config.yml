@@ -1,0 +1,105 @@
+# Painel de notícias do Olha Notícias (Sveltia CMS).
+# Este arquivo é público: nunca coloque senhas ou tokens aqui.
+# Ao mudar categorias aqui, mude também em src/lib/constantes.ts.
+
+backend:
+  name: github
+  repo: maxxcom2x/olha-noticias
+  branch: main
+  commit_messages:
+    create: 'Nova notícia: {{slug}}'
+    update: 'Notícia atualizada: {{slug}}'
+    delete: 'Notícia excluída: {{slug}}'
+    uploadMedia: 'Imagem enviada: {{path}}'
+    deleteMedia: 'Imagem excluída: {{path}}'
+
+site_url: https://maxxcom2x.github.io/olha-noticias/
+logo_url: https://maxxcom2x.github.io/olha-noticias/favicon.svg
+
+# Onde as fotos ficam guardadas e o endereço delas no site.
+# Se o site passar a ter domínio próprio, troque public_folder para /imagens/noticias
+media_folder: public/imagens/noticias
+public_folder: /olha-noticias/imagens/noticias
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: noticias
+    label: Notícias
+    label_singular: Notícia
+    description: Escreva, edite e publique as notícias do site.
+    folder: src/content/noticias
+    create: true
+    identifier_field: titulo
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{titulo}}'
+    sortable_fields: [data, titulo, categoria]
+    fields:
+      - label: Título
+        name: titulo
+        widget: string
+        hint: A manchete da notícia. Curta e direta.
+
+      - label: Linha fina
+        name: resumo
+        widget: text
+        required: false
+        hint: Uma ou duas frases que resumem a notícia. Aparece abaixo do título e no compartilhamento.
+
+      - label: Categoria
+        name: categoria
+        widget: select
+        options:
+          - { label: Brasil, value: brasil }
+          - { label: Cidades, value: cidades }
+          - { label: Educação, value: educacao }
+          - { label: Esporte, value: esporte }
+          - { label: Meio Ambiente, value: meio-ambiente }
+          - { label: Mundo, value: mundo }
+          - { label: Variedades, value: variedades }
+
+      - label: Local
+        name: local
+        widget: select
+        required: false
+        options: [Rondonópolis, Mato Grosso, Brasil, Mundo]
+        hint: Opcional. Aparece como etiqueta ao lado da categoria.
+
+      - label: Data e hora
+        name: data
+        widget: datetime
+        default: '{{now}}'
+        hint: Notícias mais novas aparecem primeiro.
+
+      - label: Foto de capa
+        name: imagem
+        widget: image
+        required: false
+
+      - label: Legenda da foto
+        name: legenda
+        widget: string
+        required: false
+        hint: 'Descreva a foto e dê o crédito. Ex.: Movimento no centro da cidade (Foto: Fulano)'
+
+      - label: Autor
+        name: autor
+        widget: string
+        default: Redação Olha Notícias
+
+      - label: Manchete da capa
+        name: destaque
+        widget: boolean
+        default: false
+        hint: Ligado, a notícia vira a manchete principal da página inicial (vale a mais recente marcada).
+
+      - label: Rascunho
+        name: rascunho
+        widget: boolean
+        default: false
+        hint: Ligado, a notícia fica guardada mas NÃO aparece no site.
+
+      - label: Texto da notícia
+        name: body
+        widget: markdown

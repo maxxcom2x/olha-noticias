@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { todasNoticias, CATEGORIAS, categoria } from '../../lib/site';
+
+export function getStaticPaths() {
+  return CATEGORIAS.map((c) => ({ params: { slug: c.slug } }));
+}
+
+const { slug } = Astro.params;
+const c = categoria(slug!);
+const lista = (await todasNoticias()).filter((n) => n.data.categoria === c.slug);
+const [primeira, ...demais] = lista;
+---
+<Base titulo={c.nome} descricao={`Notícias de ${c.nome} no ${'Olha Notícias'}.`} aba={c.slug}>
+  <div class="container estreito" style={`--cor: ${c.cor}`}>
+    <header class="cab">
+      <h1>{c.nome}</h1>
+      <p class="meta">{lista.length === 1 ? '1 notícia' : `${lista.length} notícias`}</p>
+    </header>
+
+    {primeira ? (
+      <>
+        <div class="primeira"><Card noticia={primeira} variante="manchete" mostrarCategoria={false} /></div>
+        {demais.map((n) => <Card noticia={n} variante="lista" mostrarCategoria={false} />)}
+      </>
+    ) : (
+      <p class="vazio">Ainda não há notícias em {c.nome}.</p>
+    )}
+  </div>
+</Base>
+
+<style>
+  .estreito { max-width: 880px; }
+  .cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+    border-bottom: 4px solid var(--cor);
+  }
+  h1 { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--cor); }
+  .primeira { padding-bottom: 12px; border-bottom: 1px solid var(--linha); }
+  .vazio { padding: 48px 0; text-align: center; color: var(--suave); }
+</style>

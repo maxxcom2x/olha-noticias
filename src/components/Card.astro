@@ -1,0 +1,63 @@
+---
+import Imagem from './Imagem.astro';
+import { categoria, linkNoticia, linkCategoria, dataCurta, type Noticia } from '../lib/site';
+
+interface Props {
+  noticia: Noticia;
+  /** manchete: grande, na capa · bloco: foto em cima · lista: foto ao lado */
+  variante?: 'manchete' | 'bloco' | 'lista';
+  mostrarCategoria?: boolean;
+}
+const { noticia, variante = 'bloco', mostrarCategoria = true } = Astro.props;
+const d = noticia.data;
+const c = categoria(d.categoria);
+const Titulo = variante === 'manchete' ? 'h2' : 'h3';
+---
+<article class:list={['card', variante]} style={`--cor: ${c.cor}`}>
+  <a class="foto" href={linkNoticia(noticia)} tabindex="-1" aria-hidden="true">
+    <Imagem src={d.imagem} alt="" cat={d.categoria} prioridade={variante === 'manchete'} proporcao={variante === 'lista' ? '4 / 3' : '16 / 9'} />
+  </a>
+  <div class="texto">
+    <div class="topo">
+      {mostrarCategoria && <a class="chapeu" href={linkCategoria(c.slug)}>{c.nome}</a>}
+      {d.local && d.local !== c.nome && <span class="local">{d.local}</span>}
+    </div>
+    <Titulo class="titulo"><a href={linkNoticia(noticia)}>{d.titulo}</a></Titulo>
+    {d.resumo && variante !== 'bloco' && <p class="resumo">{d.resumo}</p>}
+    <time class="meta" datetime={d.data.toISOString()}>{dataCurta(d.data)}</time>
+  </div>
+</article>
+
+<style>
+  .card { display: grid; gap: 12px; align-content: start; }
+  .texto { display: grid; gap: 6px; align-content: start; }
+  .topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .local {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--suave);
+    padding: 1px 7px;
+    border: 1px solid var(--linha);
+    border-radius: 99px;
+  }
+  .titulo { font-size: 1.15rem; }
+  .titulo a:hover { color: var(--cor); }
+  .resumo { color: var(--suave); font-size: 0.95rem; }
+
+  .manchete .titulo { font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.12; }
+  .manchete .resumo { font-size: 1.05rem; }
+
+  .lista {
+    grid-template-columns: 1fr 200px;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+  .lista .foto { order: 2; }
+  .lista .titulo { font-size: 1.3rem; }
+  @media (max-width: 640px) {
+    .lista { grid-template-columns: 1fr 110px; gap: 14px; padding: 16px 0; }
+    .lista .titulo { font-size: 1.05rem; }
+    .lista .resumo { display: none; }
+  }
+</style>

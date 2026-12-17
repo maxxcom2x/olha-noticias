@@ -1,0 +1,204 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { SITE, CATEGORIAS, url, linkCategoria } from '../lib/site';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+  /** 'ultimas' ou o slug da categoria, para marcar a aba ativa */
+  aba?: string;
+  tipo?: 'website' | 'article';
+}
+
+const { titulo, descricao = `${SITE.nome}: ${SITE.slogan}.`, imagem, aba, tipo = 'website' } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.slogan}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagemAbs = imagem ? new URL(imagem, Astro.site).href : undefined;
+const ano = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <meta name="theme-color" content="#d62828" />
+    <meta property="og:site_name" content={SITE.nome} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={titulo ?? SITE.nome} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    {imagemAbs && <meta property="og:image" content={imagemAbs} />}
+    <meta name="twitter:card" content={imagemAbs ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <div class="faixa">
+      <div class="container faixa-in">
+        <span id="hoje" class="hoje">&nbsp;</span>
+        <span class="cidade">{SITE.cidade}</span>
+      </div>
+    </div>
+
+    <header class="topo">
+      <div class="container topo-in">
+        <a href={url()} aria-label={`${SITE.nome}, página inicial`}><Logo /></a>
+        <p class="slogan">{SITE.slogan}</p>
+      </div>
+    </header>
+
+    <nav class="abas" aria-label="Categorias">
+      <div class="container">
+        <ul>
+          <li><a href={url()} aria-current={aba === 'ultimas' ? 'page' : undefined} style="--cor: var(--marca)">Últimas</a></li>
+          {CATEGORIAS.map((c) => (
+            <li><a href={linkCategoria(c.slug)} aria-current={aba === c.slug ? 'page' : undefined} style={`--cor: ${c.cor}`}>{c.nome}</a></li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+
+    <main id="conteudo">
+      <slot />
+    </main>
+
+    <footer class="rodape">
+      <div class="container rodape-in">
+        <div>
+          <Logo tamanho="pequeno" claro />
+          <p class="rodape-slogan">{SITE.slogan}.</p>
+        </div>
+        <ul class="rodape-cats">
+          {CATEGORIAS.map((c) => <li><a href={linkCategoria(c.slug)}>{c.nome}</a></li>)}
+        </ul>
+      </div>
+      <div class="container rodape-fim">© {ano} {SITE.nome}. Todos os direitos reservados.</div>
+    </footer>
+
+    <script>
+      const el = document.getElementById('hoje');
+      if (el) {
+        const txt = new Intl.DateTimeFormat('pt-BR', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Cuiaba',
+        }).format(new Date());
+        el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .faixa {
+    background: var(--tinta);
+    color: #c9ced6;
+    font-size: 0.78rem;
+  }
+  .faixa-in {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  .cidade { font-weight: 600; color: #fff; white-space: nowrap; }
+  @media (max-width: 480px) {
+    .faixa { font-size: 0.72rem; }
+    .slogan { font-size: 0.68rem; letter-spacing: 0.08em; }
+  }
+
+  .topo { border-bottom: 1px solid var(--linha); }
+  .topo-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 26px;
+    padding-bottom: 20px;
+  }
+  .topo-in > a:hover { color: inherit; }
+  .slogan {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--suave);
+    text-align: center;
+  }
+
+  .abas {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--linha);
+  }
+  .abas ul {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .abas ul::-webkit-scrollbar { display: none; }
+  .abas a {
+    display: block;
+    padding: 14px 12px 12px;
+    font-size: 0.9rem;
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--texto);
+    border-bottom: 3px solid transparent;
+  }
+  .abas a:hover { color: var(--cor); }
+  .abas a[aria-current='page'] {
+    color: var(--cor);
+    border-bottom-color: var(--cor);
+  }
+  @media (max-width: 900px) {
+    .abas ul { justify-content: flex-start; }
+  }
+
+  main { padding: 28px 0 56px; min-height: 50vh; }
+
+  .rodape {
+    background: var(--tinta);
+    color: #c9ced6;
+    padding-top: 36px;
+    font-size: 0.9rem;
+  }
+  .rodape-in {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 28px;
+  }
+  .rodape-slogan { margin-top: 10px; }
+  .rodape-cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: 6px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rodape-cats a:hover { color: #fff; }
+  .rodape-fim {
+    border-top: 1px solid #2c323c;
+    padding-top: 16px;
+    padding-bottom: 20px;
+    font-size: 0.78rem;
+    color: #8c94a1;
+  }
+</style>

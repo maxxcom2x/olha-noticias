@@ -1,0 +1,159 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Imagem from '../../components/Imagem.astro';
+import Card from '../../components/Card.astro';
+import {
+  todasNoticias, categoria, linkCategoria, dataHora, imagem as caminhoImagem, SITE,
+} from '../../lib/site';
+
+export async function getStaticPaths() {
+  const todas = await todasNoticias();
+  return todas.map((n) => ({ params: { id: n.id }, props: { noticia: n, todas } }));
+}
+
+const { noticia, todas } = Astro.props;
+const d = noticia.data;
+const c = categoria(d.categoria);
+const { Content } = await render(noticia);
+
+const endereco = new URL(Astro.url.pathname, Astro.site).href;
+const textoZap = encodeURIComponent(`${d.titulo} ${endereco}`);
+const enc = encodeURIComponent(endereco);
+
+const leiaTambem = todas.filter((n) => n.id !== noticia.id && n.data.categoria === d.categoria).slice(0, 3);
+---
+<Base titulo={d.titulo} descricao={d.resumo} imagem={caminhoImagem(d.imagem)} aba={c.slug} tipo="article">
+  <article class="container materia" style={`--cor: ${c.cor}`}>
+    <header class="cab">
+      <div class="topo">
+        <a class="chapeu" href={linkCategoria(c.slug)}>{c.nome}</a>
+        {d.local && d.local !== c.nome && <span class="local">{d.local}</span>}
+      </div>
+      <h1>{d.titulo}</h1>
+      {d.resumo && <p class="linha-fina">{d.resumo}</p>}
+      <div class="assinatura">
+        <div>
+          <span class="autor">Por {d.autor}</span>
+          <time class="meta" datetime={d.data.toISOString()}>{dataHora(d.data)}</time>
+        </div>
+        <div class="compartilhar" aria-label="Compartilhar">
+          <a class="btn zap" href={`https://wa.me/?text=${textoZap}`} target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn" href={`https://www.facebook.com/sharer/sharer.php?u=${enc}`} target="_blank" rel="noopener">Facebook</a>
+          <button class="btn" type="button" data-copiar={endereco}>Copiar link</button>
+        </div>
+      </div>
+    </header>
+
+    {d.imagem && (
+      <figure class="foto">
+        <Imagem src={d.imagem} alt={d.legenda ?? ''} cat={d.categoria} prioridade />
+        {d.legenda && <figcaption>{d.legenda}</figcaption>}
+      </figure>
+    )}
+
+    <div class="corpo">
+      <Content />
+    </div>
+  </article>
+
+  {leiaTambem.length > 0 && (
+    <section class="container leia" aria-labelledby="t-leia" style={`--cor: ${c.cor}`}>
+      <h2 id="t-leia" class="titulo-secao">Leia também em {c.nome}</h2>
+      <div class="leia-grade">
+        {leiaTambem.map((n) => <Card noticia={n} variante="bloco" mostrarCategoria={false} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copiar ?? location.href);
+        const antes = b.textContent;
+        b.textContent = 'Link copiado!';
+        setTimeout(() => (b.textContent = antes), 2000);
+      } catch {
+        prompt('Copie o link:', b.dataset.copiar ?? location.href);
+      }
+    });
+  });
+</script>
+
+<style>
+  .materia { max-width: 760px; }
+  .cab { display: grid; gap: 14px; margin-bottom: 26px; }
+  .topo { display: flex; align-items: center; gap: 10px; }
+  .local {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--suave);
+    padding: 1px 8px;
+    border: 1px solid var(--linha);
+    border-radius: 99px;
+  }
+  h1 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); line-height: 1.1; letter-spacing: -0.01em; }
+  .linha-fina { font-size: 1.2rem; line-height: 1.45; color: var(--suave); }
+
+  .assinatura {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--linha);
+    border-bottom: 1px solid var(--linha);
+  }
+  .assinatura > div:first-child { display: grid; gap: 2px; }
+  .autor { font-weight: 700; color: var(--tinta); font-size: 0.92rem; }
+
+  .compartilhar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 650;
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--linha);
+    background: #fff;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--tinta); color: var(--tinta); }
+  .btn.zap { background: #1fa855; border-color: #1fa855; color: #fff; }
+  .btn.zap:hover { background: #178a45; color: #fff; }
+
+  .foto { margin: 0 0 28px; }
+  figcaption { margin-top: 8px; font-size: 0.82rem; color: var(--suave); }
+
+  .corpo {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: #1f232a;
+  }
+  .corpo :global(p) { margin: 0 0 1.15em; }
+  .corpo :global(h2) { font-size: 1.55rem; margin: 1.6em 0 0.6em; }
+  .corpo :global(h3) { font-size: 1.3rem; margin: 1.4em 0 0.5em; }
+  .corpo :global(a) { color: var(--cor); text-decoration: underline; text-underline-offset: 3px; }
+  .corpo :global(img) { border-radius: var(--raio); margin: 1.4em 0; }
+  .corpo :global(blockquote) {
+    margin: 1.5em 0;
+    padding: 0.2em 0 0.2em 1.1em;
+    border-left: 4px solid var(--cor);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--tinta);
+  }
+  .corpo :global(ul), .corpo :global(ol) { margin: 0 0 1.15em; padding-left: 1.3em; }
+
+  .leia { margin-top: 56px; }
+  .leia-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 760px) {
+    .corpo { font-size: 1.1rem; }
+    .leia-grade { grid-template-columns: 1fr; }
+  }
+</style>
